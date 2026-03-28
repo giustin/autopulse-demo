@@ -1,1 +1,1966 @@
-404: Not Found
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPulse — Inteligência para o mercado automotivo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #0f172a;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand span {
+            color: #f59e0b;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s;
+        }
+
+        .nav-menu button:hover,
+        .nav-menu button.active {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* SECTIONS */
+        main { margin-top: 70px; }
+
+        .section {
+            display: none;
+            padding: 2rem;
+            min-height: calc(100vh - 70px);
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* DASHBOARD */
+        .dashboard-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .data-banner {
+            background: #10b981;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .kpi-sub {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+
+        /* FILTERS */
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0f172a;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+            color: #475569;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            font-size: 0.95rem;
+        }
+
+        .price-range-display {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        /* CHARTS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        /* LISTINGS TABLE */
+        .listings-container {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .listings-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .listings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .listings-table th {
+            padding: 1rem;
+            text-align: left;
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .listings-table th:hover {
+            background: #e2e8f0;
+        }
+
+        .listings-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .listings-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .segment-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-popular { background: #d1fae5; color: #065f46; }
+        .badge-medio { background: #bfdbfe; color: #1e40af; }
+        .badge-premium { background: #ddd6fe; color: #6b21a8; }
+        .badge-luxo { background: #fef3c7; color: #92400e; }
+
+        .source-badge {
+            display: inline-block;
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .insight-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-top: 3px solid #f59e0b;
+        }
+
+        .insight-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ALERTS SECTION */
+        .alert-list {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .alert-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert-text {
+            flex: 1;
+        }
+
+        .alert-name {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-meta {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-flex;
+            width: 50px;
+            height: 26px;
+            margin-left: 1rem;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #10b981;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background: #d97706;
+        }
+
+        .btn-secondary {
+            background: #0f172a;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1e293b;
+        }
+
+        .new-alert-btn {
+            margin-bottom: 2rem;
+        }
+
+        /* ALERT FORM MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            font-size: 0.95rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-actions button {
+            flex: 1;
+        }
+
+        /* ALERT HISTORY */
+        .alert-history {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            border-left: 2px solid #e2e8f0;
+        }
+
+        .timeline-item:last-child {
+            border-left: none;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -0.6rem;
+            top: 0;
+            width: 1rem;
+            height: 1rem;
+            background: #f59e0b;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #f59e0b;
+        }
+
+        .timeline-time {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #f59e0b;
+        }
+
+        .timeline-text {
+            color: #475569;
+            margin-top: 0.25rem;
+        }
+
+        /* WHATSAPP SECTION */
+        .whatsapp-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .phone-mockup {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        .phone-header {
+            background: #075e54;
+            color: white;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .phone-body {
+            height: 500px;
+            background: #ece5dd;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .chat-message {
+            display: flex;
+            margin-bottom: 0.5rem;
+        }
+
+        .msg-bot {
+            justify-content: flex-start;
+        }
+
+        .msg-user {
+            justify-content: flex-end;
+        }
+
+        .msg-bubble {
+            max-width: 75%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .msg-bot .msg-bubble {
+            background: white;
+            color: #0f172a;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .msg-user .msg-bubble {
+            background: #dcf8c6;
+            color: #0f172a;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .msg-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        .msg-bot .msg-time {
+            text-align: left;
+        }
+
+        /* CONSULTA SECTION */
+        .search-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .search-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .chip {
+            padding: 0.5rem 1rem;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .chip:hover {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .result-header {
+            background: #0f172a;
+            color: white;
+            padding: 1rem;
+        }
+
+        .result-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .result-meta {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        .result-body {
+            padding: 1rem;
+        }
+
+        .result-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .result-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-info-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .result-info-value {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .result-summary {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-top: 2rem;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .summary-value {
+            font-size: 1.375rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* RELATÓRIOS SECTION */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-top: 4px solid #f59e0b;
+            transition: all 0.3s;
+        }
+
+        .report-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-4px);
+        }
+
+        .report-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .report-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-preview {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .report-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+        }
+
+        .report-section {
+            margin-bottom: 2rem;
+        }
+
+        .report-section-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0f172a;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #0f172a;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-bottom: 0.25rem;
+        }
+
+        .footer-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #0f172a;
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0.5rem;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .listings-table {
+                font-size: 0.85rem;
+            }
+
+            .listings-table th,
+            .listings-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .whatsapp-scenarios {
+                grid-template-columns: 1fr;
+            }
+
+            .search-chips {
+                gap: 0.5rem;
+            }
+
+            .chip {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toast {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            AutoPulse<span>.</span>
+        </div>
+        <button class="hamburger" onclick="toggleMenu()">☰</button>
+        <ul class="nav-menu" id="navMenu">
+            <li><button onclick="switchSection('dashboard')" class="nav-btn active">Dashboard</button></li>
+            <li><button onclick="switchSection('alertas')" class="nav-btn">Alertas</button></li>
+            <li><button onclick="switchSection('whatsapp')" class="nav-btn">WhatsApp</button></li>
+            <li><button onclick="switchSection('consulta')" class="nav-btn">Consulta</button></li>
+            <li><button onclick="switchSection('relatorios')" class="nav-btn">Relatórios</button></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="section active">
+            <div class="dashboard-header">
+                <h1 style="margin-bottom: 0.5rem;">Dashboard de Mercado</h1>
+                <p style="color: #cbd5e1;">Monitoramento inteligente de preços no mercado automotivo de Criciúma</p>
+            </div>
+
+            <div class="data-banner">
+                📊 Dados reais coletados em 27/03/2026 — Criciúma, SC — 83 anúncios de OLX e Webmotors
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Filtros</div>
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label>Segmento</label>
+                        <select id="filterSegment" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="popular">Popular</option>
+                            <option value="medio">Médio</option>
+                            <option value="premium">Premium</option>
+                            <option value="luxo">Luxo</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Marca</label>
+                        <select id="filterBrand" onchange="updateModels(); applyFilters()">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Modelo</label>
+                        <select id="filterModel" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Tipo de Carroceria</label>
+                        <select id="filterType" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Fonte</label>
+                        <select id="filterSource" onchange="applyFilters()">
+                            <option value="">Todas</option>
+                            <option value="OLX">OLX</option>
+                            <option value="Webmotors">Webmotors</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Tipo de Vendedor</label>
+                        <select id="filterSeller" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="profissional">Profissional</option>
+                            <option value="particular">Particular</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-grid" style="margin-top: 1rem;">
+                    <div class="filter-group">
+                        <label>Faixa de Preço (R$)</label>
+                        <input type="range" id="filterPrice" min="20000" max="1900000" value="1900000" onchange="applyFilters()">
+                        <div class="price-range-display">até <span id="priceDisplay">R$ 1.900.000</span></div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Pesquisa Rápida</label>
+                        <input type="text" id="filterSearch" placeholder="Marca, modelo..." onkeyup="applyFilters()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Distribuição por Marca</div>
+                    <canvas id="chartBrand"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Distribuição de Preços</div>
+                    <canvas id="chartPrice"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Tipos de Carroceria</div>
+                    <canvas id="chartType"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Tendência de Preços (7 meses)</div>
+                    <canvas id="chartTrend"></canvas>
+                </div>
+            </div>
+
+            <div class="listings-container">
+                <div class="listings-header">Anúncios Monitorados</div>
+                <table class="listings-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('brand')">Marca ▼</th>
+                            <th onclick="sortTable('model')">Modelo ▼</th>
+                            <th onclick="sortTable('year')">Ano ▼</th>
+                            <th onclick="sortTable('km')">KM ▼</th>
+                            <th onclick="sortTable('price')">Preço ▼</th>
+                            <th onclick="sortTable('segment')">Segmento</th>
+                            <th>Fonte</th>
+                            <th>Vendedor</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listingsTable"></tbody>
+                </table>
+            </div>
+
+            <div class="insights-grid" id="insightsGrid"></div>
+        </section>
+
+        <!-- ALERTAS SECTION -->
+        <section id="alertas" class="section">
+            <div class="dashboard-header">
+                <h1 style="margin-bottom: 0.5rem;">Alertas e Notificações</h1>
+                <p style="color: #cbd5e1;">Configure alertas inteligentes para ser notificado sobre oportunidades</p>
+            </div>
+
+            <button class="btn btn-primary new-alert-btn" onclick="openAlertModal()">+ Criar Novo Alerta</button>
+
+            <div class="alert-list" id="alertsList"></div>
+
+            <div class="alert-history">
+                <div class="history-title">📋 Histórico de Alertas Disparados</div>
+                <div class="timeline" id="alertTimeline"></div>
+            </div>
+
+            <div id="alertModal" class="modal">
+                <div class="modal-content" style="position: relative;">
+                    <button class="modal-close" onclick="closeAlertModal()">×</button>
+                    <div class="modal-header">Criar Novo Alerta</div>
+
+                    <div class="form-group">
+                        <label>Marca</label>
+                        <select id="alertBrand" onchange="updateAlertModels()">
+                            <option value="">Selecione uma marca</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Modelo</label>
+                        <select id="alertModel">
+                            <option value="">Selecione um modelo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ano Mínimo</label>
+                        <input type="number" id="alertYear" min="2010" max="2026" placeholder="Ex: 2020">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preço Máximo (R$)</label>
+                        <input type="number" id="alertPrice" placeholder="Ex: 150000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Condição</label>
+                        <select id="alertCondition">
+                            <option value="novo">Novo anúncio</option>
+                            <option value="queda">Queda de preço</option>
+                            <option value="fipe">Abaixo da FIPE</option>
+                            <option value="venda">Provável venda</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Canal de Notificação</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="channelWhatsapp" checked>
+                                <label for="channelWhatsapp" style="margin: 0;">WhatsApp</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="channelEmail">
+                                <label for="channelEmail" style="margin: 0;">E-mail</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="channelPanel">
+                                <label for="channelPanel" style="margin: 0;">Painel</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Frequência</label>
+                        <select id="alertFrequency">
+                            <option value="imediato">Imediato</option>
+                            <option value="diario">Resumo diário</option>
+                            <option value="semanal">Resumo semanal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" onclick="closeAlertModal()">Cancelar</button>
+                        <button class="btn btn-primary" onclick="saveAlert()">Salvar Alerta</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHATSAPP SECTION -->
+        <section id="whatsapp" class="section">
+            <div class="dashboard-header">
+                <h1 style="margin-bottom: 0.5rem;">WhatsApp — Alertas e Consultas</h1>
+                <p style="color: #cbd5e1;">Veja como o AutoPulse Bot interage com os proprietários de concessionárias</p>
+            </div>
+
+            <div class="whatsapp-scenarios">
+                <!-- Scenario 1 -->
+                <div>
+                    <h3 style="margin-bottom: 1rem; color: #0f172a;">Notificação de Alerta</h3>
+                    <div class="phone-mockup">
+                        <div class="phone-header">
+                            AutoPulse Bot
+                        </div>
+                        <div class="phone-body">
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Olá! Encontrei algo que pode te interessar:</div>
+                                    <div class="msg-time">14:32</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Honda Civic EX 2020/2021<br><br>Preço: R$ 98.500<br>KM: 45.200<br>Local: Criciúma - Centro<br>Fonte: Webmotors<br><br>Preço está R$6.500 abaixo da FIPE (R$105.000)<br><br>Ver anúncio: webmotors.com.br</div>
+                                    <div class="msg-time">14:32</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-user">
+                                <div>
+                                    <div class="msg-bubble">Tem mais algum Civic nessa faixa?</div>
+                                    <div class="msg-time">14:35</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Encontrei mais 2 Civics em Criciúma:<br><br>1. Civic EXL 2019 - R$95.000 (72.000km)<br>2. Civic Touring 2020 - R$112.000 (38.000km)<br><br>Quer que eu monitore todos os Civics na região?</div>
+                                    <div class="msg-time">14:35</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-user">
+                                <div>
+                                    <div class="msg-bubble">Sim, monitora</div>
+                                    <div class="msg-time">14:36</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Pronto! Vou te avisar sempre que aparecer um Civic novo ou houver queda de preço na região de Criciúma.</div>
+                                    <div class="msg-time">14:36</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario 2 -->
+                <div>
+                    <h3 style="margin-bottom: 1rem; color: #0f172a;">Consulta Rápida de Mercado</h3>
+                    <div class="phone-mockup">
+                        <div class="phone-header">
+                            AutoPulse Bot
+                        </div>
+                        <div class="phone-body">
+                            <div class="chat-message msg-user">
+                                <div>
+                                    <div class="msg-bubble">Qual o preço médio do Compass em Criciúma?</div>
+                                    <div class="msg-time">09:15</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Jeep Compass em Criciúma:<br><br>Preço médio: R$109.700<br>Faixa: R$97.900 — R$152.900<br>Anúncios ativos: 6<br>Tendência: estável nos últimos 30 dias</div>
+                                    <div class="msg-time">09:15</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Versões monitoradas:<br>- Longitude 2.0 4X2: R$104.900<br>- Limited 2.0 4X2: R$115.900<br>- T270 Longitude: R$133.900</div>
+                                    <div class="msg-time">09:15</div>
+                                </div>
+                            </div>
+
+                            <div class="chat-message msg-bot">
+                                <div>
+                                    <div class="msg-bubble">Quer configurar um alerta para o Compass?</div>
+                                    <div class="msg-time">09:15</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONSULTA SECTION -->
+        <section id="consulta" class="section">
+            <div class="dashboard-header">
+                <h1 style="margin-bottom: 0.5rem;">Consulta Rápida</h1>
+                <p style="color: #cbd5e1;">Busque informações sobre o mercado automotivo de Criciúma instantaneamente</p>
+            </div>
+
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Pesquise por marca, modelo ou pergunta..." oninput="handleSearch(this.value)">
+                <div class="search-chips">
+                    <div class="chip" onclick="performSearch('Civic mais barato')">Civic mais barato</div>
+                    <div class="chip" onclick="performSearch('SUVs abaixo de 120 mil')">SUVs abaixo de 120 mil</div>
+                    <div class="chip" onclick="performSearch('Qual carro mais vendido')">Qual carro mais vendido?</div>
+                    <div class="chip" onclick="performSearch('Preço médio HB20')">Preço médio HB20</div>
+                    <div class="chip" onclick="performSearch('Carros 0km disponíveis')">Carros 0km</div>
+                </div>
+            </div>
+
+            <div id="searchResults"></div>
+        </section>
+
+        <!-- RELATÓRIOS SECTION -->
+        <section id="relatorios" class="section">
+            <div class="dashboard-header">
+                <h1 style="margin-bottom: 0.5rem;">Relatórios</h1>
+                <p style="color: #cbd5e1;">Gere relatórios detalhados sobre o mercado automotivo</p>
+            </div>
+
+            <div class="reports-grid" id="reportsGrid"></div>
+
+            <div id="reportPreview"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">AutoPulse</div>
+            <div class="footer-text">Inteligência para o mercado automotivo</div>
+            <div class="footer-text">Dados reais coletados em 27/03/2026 | Criciúma, SC</div>
+            <div class="footer-text">Contato: Tiago Giusti — tgiusti@gmail.com</div>
+            <div class="footer-label">Protótipo interativo — versão demo</div>
+        </div>
+    </footer>
+
+    <script>
+        // REAL DATA
+        const LISTINGS = [
+            {id:1, source:"Webmotors", brand:"BMW", model:"320i", version:"2.0 16v Turbo Sport GP Automático", year:"2025/2025", km:12205, price:299950, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/bmw/320i"},
+            {id:2, source:"Webmotors", brand:"BMW", model:"320i", version:"2.0 16v Turbo Sport GP Automático", year:"2022/2023", km:53117, price:249950, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/bmw/320i"},
+            {id:3, source:"Webmotors", brand:"Jeep", model:"Commander", version:"1.3 T270 Overland AT6", year:"2024/2025", km:36221, price:199950, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/jeep/commander"},
+            {id:4, source:"Webmotors", brand:"Volvo", model:"XC60", version:"2.0 T8 Recharge Ultimate Dark AWD", year:"2023/2024", km:81320, price:290900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/volvo/xc60"},
+            {id:5, source:"Webmotors", brand:"Toyota", model:"Hilux SW4", version:"2.8 D-4D Turbo Diesel Diamond 4x4", year:"2023/2024", km:39668, price:369900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/toyota/hilux-sw4"},
+            {id:6, source:"Webmotors", brand:"Volvo", model:"XC40", version:"P8 Recharge Electric BEV Pure AWD", year:"2021/2022", km:24083, price:189950, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/volvo/xc40"},
+            {id:7, source:"Webmotors", brand:"Ford", model:"Ranger", version:"3.2 XLT 4x4 CD Diesel", year:"2021/2022", km:94700, price:149990, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/ford/ranger"},
+            {id:8, source:"Webmotors", brand:"Fiat", model:"Fastback", version:"1.0 Turbo 200 Impetus CVT", year:"2024/2025", km:40000, price:121900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/fiat/fastback"},
+            {id:9, source:"Webmotors", brand:"BMW", model:"i5", version:"Elétrico xDrive60 M Sport", year:"2023/2024", km:17551, price:489950, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/bmw/i5"},
+            {id:10, source:"Webmotors", brand:"Renault", model:"Kangoo", version:"1.6 Express 16V Flex Manual", year:"2015/2016", km:153000, price:49900, city:"Criciúma", neighborhood:"Centro", type:"Van", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/renault/kangoo"},
+            {id:11, source:"Webmotors", brand:"Porsche", model:"Cayenne", version:"4.0 V8 S Coupé AWD", year:"2024/2024", km:4019, price:829900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/porsche/cayenne"},
+            {id:12, source:"Webmotors", brand:"Chevrolet", model:"Onix", version:"1.0 Turbo Flex Premier Automático", year:"2021/2022", km:73611, price:75900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/chevrolet/onix"},
+            {id:13, source:"Webmotors", brand:"Honda", model:"Civic", version:"2.0 16V Flexone EX CVT", year:"2017/2017", km:91000, price:107900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/honda/civic"},
+            {id:14, source:"Webmotors", brand:"Jeep", model:"Compass", version:"1.3 T270 Longitude AT6", year:"2024/2025", km:38000, price:152900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/jeep/compass"},
+            {id:15, source:"Webmotors", brand:"Chevrolet", model:"Onix", version:"1.0 Turbo Flex LTZ Automático", year:"2022/2023", km:73600, price:89900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/chevrolet/onix"},
+            {id:16, source:"Webmotors", brand:"Renault", model:"Oroch", version:"1.6 16V Intense Manual", year:"2023/2024", km:70000, price:101900, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/renault/oroch"},
+            {id:17, source:"Webmotors", brand:"BMW", model:"530i", version:"2.0 Turbo M Sport Automático", year:"2017/2018", km:61939, price:189950, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/bmw/530i"},
+            {id:18, source:"Webmotors", brand:"Toyota", model:"Corolla", version:"1.8 GLi 16V Flex Manual", year:"2014/2015", km:150000, price:84900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/toyota/corolla"},
+            {id:19, source:"Webmotors", brand:"Nissan", model:"March", version:"1.0 S 16V Flex Manual", year:"2012/2013", km:148600, price:35900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/nissan/march"},
+            {id:20, source:"Webmotors", brand:"Chevrolet", model:"Tracker", version:"1.2 Turbo Flex Premier Automático", year:"2024/2025", km:52000, price:139900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/chevrolet/tracker"},
+            {id:21, source:"Webmotors", brand:"Fiat", model:"Strada", version:"1.4 MPI Working CD Flex Manual", year:"2012/2013", km:84000, price:58900, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"popular", seller:"particular", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/fiat/strada"},
+            {id:22, source:"Webmotors", brand:"Toyota", model:"Corolla", version:"2.0 VVT-iE XEi Direct Shift", year:"2023/2024", km:32000, price:149900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/toyota/corolla"},
+            {id:23, source:"Webmotors", brand:"Hyundai", model:"Creta", version:"2.0 16V Prestige Automático", year:"2020/2021", km:45780, price:102900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/creta"},
+            {id:24, source:"Webmotors", brand:"Renault", model:"Sandero", version:"1.6 16V Expression", year:"2017/2018", km:113000, price:48900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/renault/sandero"},
+            {id:25, source:"Webmotors", brand:"Renault", model:"Kwid", version:"1.0 12V SCE Flex Zen Manual", year:"2019/2020", km:55000, price:45900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/renault/kwid"},
+            {id:26, source:"Webmotors", brand:"Jeep", model:"Renegade", version:"2.0 Diesel Longitude 4x4", year:"2018/2018", km:116000, price:92900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/jeep/renegade"},
+            {id:27, source:"Webmotors", brand:"Jeep", model:"Compass", version:"1.3 T270 Longitude AT6", year:"2023/2023", km:13055, price:133900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/jeep/compass"},
+            {id:28, source:"Webmotors", brand:"Toyota", model:"Corolla", version:"2.0 XEi 16V Flex Automático", year:"2019/2019", km:118982, price:99900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/toyota/corolla"},
+            {id:29, source:"Webmotors", brand:"Ford", model:"Territory", version:"1.5 EcoBoost Titanium", year:"2024/2025", km:14640, price:189900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/ford/territory"},
+            {id:30, source:"Webmotors", brand:"Fiat", model:"Fiorino", version:"1.4 MPI Furgão Endurance Flex", year:"2023/2024", km:52330, price:87900, city:"Criciúma", neighborhood:"Centro", type:"Van", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/fiat/fiorino"},
+            {id:31, source:"Webmotors", brand:"Hyundai", model:"HB20", version:"1.0 12V Comfort Plus Manual", year:"2024/2025", km:32479, price:76900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/hb20"},
+            {id:32, source:"Webmotors", brand:"Hyundai", model:"HB20", version:"1.0 12V Comfort Plus Manual", year:"2024/2025", km:45027, price:75900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/hb20"},
+            {id:33, source:"Webmotors", brand:"Citroën", model:"C3", version:"1.0 Firefly Live Pack Manual", year:"2024/2025", km:38337, price:65190, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/citroen/c3"},
+            {id:34, source:"Webmotors", brand:"Hyundai", model:"HB20", version:"1.0 12V Limited Plus Manual", year:"2024/2025", km:36792, price:80190, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/hb20"},
+            {id:35, source:"Webmotors", brand:"Volkswagen", model:"T-Cross", version:"1.4 250 TSI Highline Automático", year:"2024/2025", km:42144, price:135290, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/volkswagen/t-cross"},
+            {id:36, source:"Webmotors", brand:"Chevrolet", model:"Onix", version:"1.0 Flex LT Manual", year:"2023/2024", km:57150, price:67990, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/chevrolet/onix"},
+            {id:37, source:"Webmotors", brand:"Nissan", model:"Sentra", version:"2.0 16V Advance Xtronic", year:"2023/2023", km:50807, price:121490, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/nissan/sentra"},
+            {id:38, source:"Webmotors", brand:"Hyundai", model:"HB20", version:"1.0 12V Limited Plus Manual", year:"2024/2025", km:11459, price:83490, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"medio", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/hb20"},
+            {id:39, source:"Webmotors", brand:"Hyundai", model:"HB20", version:"1.0 12V Comfort Plus Manual", year:"2024/2025", km:39555, price:71790, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/hyundai/hb20"},
+            {id:40, source:"Webmotors", brand:"Chevrolet", model:"Celta", version:"1.0 MPFI LT 8V Flex Manual", year:"2014/2014", km:134000, price:34900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/chevrolet/celta"},
+            {id:41, source:"Webmotors", brand:"Porsche", model:"Cayenne", version:"3.0 V6 S E-Hybrid Coupé AWD", year:"2024/2024", km:18500, price:769900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/porsche/cayenne"},
+            {id:42, source:"Webmotors", brand:"Porsche", model:"Macan", version:"2.9 V6 Biturbo GTS PDK", year:"2023/2023", km:36200, price:529950, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/porsche/macan"},
+            {id:43, source:"Webmotors", brand:"Porsche", model:"718", version:"4.0 H6 Cayman GT4 RS PDK", year:"2023/2023", km:5100, price:1770000, city:"Criciúma", neighborhood:"Centro", type:"Coupé", segment:"luxo", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/porsche/718"},
+            {id:44, source:"Webmotors", brand:"BMW", model:"730Li", version:"2.0 Turbo Automático", year:"2017/2017", km:48862, price:298900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"premium", seller:"profissional", url:"https://www.webmotors.com.br/carros-usados/sc-criciuma/bmw/730li"},
+            {id:45, source:"OLX", brand:"Volkswagen", model:"Gol", version:"Trendline 1.0 12V Flex", year:"2017", km:159300, price:44900, city:"Criciúma", neighborhood:"Próspera", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:46, source:"OLX", brand:"Fiat", model:"Strada", version:"Working 1.4 MPI Fire Flex CD", year:"2013", km:107000, price:52990, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:47, source:"OLX", brand:"GWM", model:"Haval H6", version:"Phev19 Híbrido", year:"2025", km:29900, price:215900, city:"Criciúma", neighborhood:"Vila Floresta", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:48, source:"OLX", brand:"Citroën", model:"C3", version:"Live Pack 1.0 Flex", year:"2025", km:38337, price:65190, city:"Criciúma", neighborhood:"Próspera", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:49, source:"OLX", brand:"Volkswagen", model:"Spacefox", version:"1.6 Trendline Flex", year:"2019", km:97300, price:52900, city:"Criciúma", neighborhood:"Vila Floresta II", type:"Perua", segment:"popular", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:50, source:"OLX", brand:"Renault", model:"Sandero", version:"Authentique 1.0 16V", year:"2013", km:39000, price:49890, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:51, source:"OLX", brand:"Ram", model:"Rampage", version:"R/T Hurric. 2.0 TB 4X4", year:"2025", km:18000, price:210000, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:52, source:"OLX", brand:"Jeep", model:"Renegade", version:"Limited 1.8 4X2 Flex Aut.", year:"2021", km:59000, price:102900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:53, source:"OLX", brand:"Ford", model:"Ranger", version:"XLS 2.2 4X4 CD Diesel Aut.", year:"2022", km:80000, price:159900, city:"Criciúma", neighborhood:"Liberdade", type:"Pick-up", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:54, source:"OLX", brand:"Honda", model:"CR-V", version:"EXL 2.0 16V 4WD Flexone", year:"2012", km:122500, price:84900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:55, source:"OLX", brand:"Fiat", model:"Fastback", version:"Limited Ed. 1.3 270 T.Flex Aut.", year:"2024", km:37500, price:125900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:56, source:"OLX", brand:"Chevrolet", model:"Tracker", version:"LTZ 1.0 Turbo Flex AUT", year:"2024", km:51000, price:114900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:57, source:"OLX", brand:"Jeep", model:"Compass", version:"Longitude 2.0 4X2 Flex Aut.", year:"2020", km:85000, price:104900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:58, source:"OLX", brand:"Chevrolet", model:"Onix", version:"Hatch Premier 1.0 12V TB Flex Aut.", year:"2025", km:11000, price:107900, city:"Criciúma", neighborhood:"Liberdade", type:"Hatch", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:59, source:"OLX", brand:"Chevrolet", model:"Cruze", version:"Midnight 1.4 16V TB Flex Aut.", year:"2023", km:67000, price:119900, city:"Criciúma", neighborhood:"Liberdade", type:"Sedã", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:60, source:"OLX", brand:"Jeep", model:"Compass", version:"Longitude 2.0 4X4 Diesel", year:"2018", km:117500, price:104900, city:"Criciúma", neighborhood:"Liberdade", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:61, source:"OLX", brand:"Renault", model:"Kwid", version:"1.0 Zen", year:"2025", km:32589, price:57590, city:"Criciúma", neighborhood:"Próspera", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:62, source:"OLX", brand:"Volkswagen", model:"Fox", version:"City 1.0 MI Flex", year:"2010", km:117000, price:29900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:63, source:"OLX", brand:"Jeep", model:"Renegade", version:"Long. T270 1.3 TB 4X2 Flex Aut.", year:"2023", km:68000, price:100000, city:"Criciúma", neighborhood:"Pio Corrêa", type:"SUV", segment:"medio", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:64, source:"OLX", brand:"Citroën", model:"C3", version:"Live Pack 1.0 Flex", year:"2025", km:32905, price:67990, city:"Criciúma", neighborhood:"Próspera", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:65, source:"OLX", brand:"Ford", model:"Fusion", version:"Titanium 2.0 Gtdi ECO AWD Aut.", year:"2018", km:126500, price:96000, city:"Criciúma", neighborhood:"Distrito Industrial", type:"Sedã", segment:"medio", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:66, source:"OLX", brand:"Chery", model:"Tiggo 5X", version:"Pro 1.5 Turbo Flex Aut.", year:"2022", km:87000, price:104900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:67, source:"OLX", brand:"Volkswagen", model:"Crossfox", version:"1.6 MI Flex", year:"2011", km:120000, price:40900, city:"Criciúma", neighborhood:"Centro", type:"Hatch", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:68, source:"OLX", brand:"Fiat", model:"Uno", version:"Vivace 1.0 EVO F.Flex", year:"2014", km:127000, price:29800, city:"Criciúma", neighborhood:"Michel", type:"Hatch", segment:"popular", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:69, source:"OLX", brand:"Fiat", model:"Toro", version:"Ultra 1.3 16V 4X2 TB Flex Aut.", year:"2026", km:0, price:189990, city:"Criciúma", neighborhood:"Centro", type:"Pick-up", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:70, source:"OLX", brand:"Chevrolet", model:"Equinox", version:"LT 2.0 Turbo 262cv Aut.", year:"2019", km:69063, price:106900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:71, source:"OLX", brand:"Jeep", model:"Compass", version:"Sport 2.0 4X2 Flex Aut.", year:"2021", km:58805, price:97900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:72, source:"OLX", brand:"Peugeot", model:"3008", version:"GT Pack 1.6 Turbo AUT", year:"2023", km:55235, price:164900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:73, source:"OLX", brand:"Hyundai", model:"Elantra", version:"GLS 2.0 16V Flex Aut.", year:"2014", km:131752, price:59900, city:"Criciúma", neighborhood:"Centro", type:"Sedã", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:74, source:"OLX", brand:"Honda", model:"HR-V", version:"EX 1.8 Flexone Aut.", year:"2018", km:131500, price:89900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:75, source:"OLX", brand:"BYD", model:"Song Plus", version:"1.5 16V Aut. Híbrido", year:"2026", km:2580, price:235900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:76, source:"OLX", brand:"Jeep", model:"Compass", version:"Limited 2.0 4X2 Flex Aut.", year:"2021", km:49800, price:115900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"medio", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:77, source:"OLX", brand:"Kia", model:"Sorento", version:"2.4 16V 4X2 Aut.", year:"2015", km:112800, price:76900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"popular", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:78, source:"OLX", brand:"BMW", model:"X3", version:"Xdrive 20I 2.0 X-Line Bi-TB Flex Aut.", year:"2020", km:64446, price:196900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:79, source:"OLX", brand:"Ferrari", model:"California", version:"3.9 Turbo F1 V8 560cv", year:"2013", km:36745, price:1890000, city:"Criciúma", neighborhood:"Centro", type:"Coupé", segment:"luxo", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:80, source:"OLX", brand:"Ssangyong", model:"Actyon Sports", version:"2.0 16V Diesel", year:"2011", km:80000, price:23000, city:"Criciúma", neighborhood:"Rio Maina", type:"SUV", segment:"popular", seller:"particular", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:81, source:"OLX", brand:"Troller", model:"T4", version:"TX4 4X4 3.2 Diesel AUT", year:"2020", km:40000, price:244900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:82, source:"OLX", brand:"GWM", model:"Haval H6", version:"ONE 1.5 HEV Híbrido", year:"2025", km:19400, price:234900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"},
+            {id:83, source:"OLX", brand:"Mitsubishi", model:"Pajero Sport", version:"Legend 2.4 4X4 Diesel Aut.", year:"2021", km:126419, price:209900, city:"Criciúma", neighborhood:"Centro", type:"SUV", segment:"premium", seller:"profissional", url:"https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sc/florianopolis-e-regiao/outras-cidades/criciuma"}
+        ];
+
+        let filteredListings = [...LISTINGS];
+        let sortKey = 'brand';
+        let sortAsc = true;
+        let alertsList = [
+            { id: 1, name: "Civic 2020+ abaixo de R$100.000", condition: "Novo anúncio", active: true },
+            { id: 2, name: "Qualquer carro com queda de preço > 5%", condition: "Queda de preço", active: true },
+            { id: 3, name: "Novos anúncios de SUV em Criciúma", condition: "Novo anúncio", active: true },
+            { id: 4, name: "Tracker/Creta abaixo da FIPE", condition: "Abaixo da FIPE", active: false }
+        ];
+
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('active');
+        }
+
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('navMenu').classList.remove('active');
+
+            if (sectionId === 'dashboard') {
+                setTimeout(() => initDashboard(), 100);
+            } else if (sectionId === 'alertas') {
+                renderAlerts();
+            } else if (sectionId === 'relatorios') {
+                renderReports();
+            }
+        }
+
+        function initDashboard() {
+            updateBrandFilter();
+            updateTypeFilter();
+            applyFilters();
+            renderCharts();
+            renderInsights();
+        }
+
+        function updateBrandFilter() {
+            const brands = [...new Set(LISTINGS.map(l => l.brand))].sort();
+            const select = document.getElementById('filterBrand');
+            select.innerHTML = '<option value="">Todas</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+        }
+
+        function updateModels() {
+            const brand = document.getElementById('filterBrand').value;
+            const models = brand ? [...new Set(LISTINGS.filter(l => l.brand === brand).map(l => l.model))].sort() : [];
+            const select = document.getElementById('filterModel');
+            select.innerHTML = '<option value="">Todos</option>' + models.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+
+        function updateTypeFilter() {
+            const types = [...new Set(LISTINGS.map(l => l.type))].sort();
+            const select = document.getElementById('filterType');
+            select.innerHTML = '<option value="">Todos</option>' + types.map(t => `<option value="${t}">${t}</option>`).join('');
+        }
+
+        function applyFilters() {
+            const segment = document.getElementById('filterSegment').value;
+            const brand = document.getElementById('filterBrand').value;
+            const model = document.getElementById('filterModel').value;
+            const type = document.getElementById('filterType').value;
+            const source = document.getElementById('filterSource').value;
+            const seller = document.getElementById('filterSeller').value;
+            const maxPrice = parseInt(document.getElementById('filterPrice').value);
+            const search = document.getElementById('filterSearch').value.toLowerCase();
+
+            document.getElementById('priceDisplay').textContent = 'R$ ' + maxPrice.toLocaleString('pt-BR');
+
+            filteredListings = LISTINGS.filter(l =>
+                (!segment || l.segment === segment) &&
+                (!brand || l.brand === brand) &&
+                (!model || l.model === model) &&
+                (!type || l.type === type) &&
+                (!source || l.source === source) &&
+                (!seller || l.seller === seller) &&
+                l.price <= maxPrice &&
+                (!search || l.brand.toLowerCase().includes(search) || l.model.toLowerCase().includes(search))
+            );
+
+            renderKPIs();
+            renderListings();
+            renderCharts();
+            renderInsights();
+        }
+
+        function renderKPIs() {
+            const segments = [
+                { name: 'Popular', key: 'popular', color: '#10b981' },
+                { name: 'Médio', key: 'medio', color: '#3b82f6' },
+                { name: 'Premium', key: 'premium', color: '#8b5cf6' },
+                { name: 'Luxo', key: 'luxo', color: '#f59e0b' }
+            ];
+
+            let html = '';
+            segments.forEach(seg => {
+                const cars = filteredListings.filter(l => l.segment === seg.key);
+                const avgPrice = cars.length ? (cars.reduce((s, c) => s + c.price, 0) / cars.length).toFixed(0) : 0;
+                html += `
+                    <div class="kpi-card">
+                        <div class="kpi-label">${seg.name}</div>
+                        <div class="kpi-value">R$ ${parseInt(avgPrice).toLocaleString('pt-BR')}</div>
+                        <div class="kpi-sub">${cars.length} anúncios | Avg: ${cars.length ? (cars.reduce((s, c) => s + c.km, 0) / cars.length / 1000).toFixed(0) : 0}k km</div>
+                    </div>
+                `;
+            });
+            document.getElementById('kpiGrid').innerHTML = html;
+        }
+
+        function renderListings() {
+            sortListings();
+            let html = '';
+            filteredListings.forEach(car => {
+                const segmentClass = `badge-${car.segment}`;
+                html += `
+                    <tr>
+                        <td>${car.brand}</td>
+                        <td>${car.model}</td>
+                        <td>${car.year}</td>
+                        <td>${car.km.toLocaleString('pt-BR')}</td>
+                        <td><strong>R$ ${car.price.toLocaleString('pt-BR')}</strong></td>
+                        <td><span class="segment-badge ${segmentClass}">${car.segment.charAt(0).toUpperCase() + car.segment.slice(1)}</span></td>
+                        <td><span class="source-badge">${car.source}</span></td>
+                        <td>${car.seller === 'profissional' ? '🏢 Prof.' : '👤 Part.'}</td>
+                        <td><a href="${car.url}" target="_blank" style="color: #f59e0b; text-decoration: none;">🔗</a></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('listingsTable').innerHTML = html;
+        }
+
+        function sortTable(key) {
+            if (sortKey === key) sortAsc = !sortAsc;
+            else { sortKey = key; sortAsc = true; }
+            renderListings();
+        }
+
+        function sortListings() {
+            filteredListings.sort((a, b) => {
+                const aVal = a[sortKey];
+                const bVal = b[sortKey];
+                if (typeof aVal === 'string') {
+                    return sortAsc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                }
+                return sortAsc ? aVal - bVal : bVal - aVal;
+            });
+        }
+
+        function renderCharts() {
+            // Brand Distribution
+            const brandCounts = {};
+            filteredListings.forEach(l => {
+                brandCounts[l.brand] = (brandCounts[l.brand] || 0) + 1;
+            });
+            const brands = Object.keys(brandCounts).sort((a, b) => brandCounts[b] - brandCounts[a]).slice(0, 10);
+
+            const ctx1 = document.getElementById('chartBrand').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: brands,
+                    datasets: [{
+                        label: 'Anúncios',
+                        data: brands.map(b => brandCounts[b]),
+                        backgroundColor: '#f59e0b'
+                    }]
+                },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            // Price Distribution
+            const priceRanges = { '<50k': 0, '50-100k': 0, '100-150k': 0, '150-300k': 0, '>300k': 0 };
+            filteredListings.forEach(l => {
+                if (l.price < 50000) priceRanges['<50k']++;
+                else if (l.price < 100000) priceRanges['50-100k']++;
+                else if (l.price < 150000) priceRanges['100-150k']++;
+                else if (l.price < 300000) priceRanges['150-300k']++;
+                else priceRanges['>300k']++;
+            });
+
+            const ctx2 = document.getElementById('chartPrice').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(priceRanges),
+                    datasets: [{
+                        label: 'Anúncios',
+                        data: Object.values(priceRanges),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+
+            // Body Types
+            const typeCounts = {};
+            filteredListings.forEach(l => {
+                typeCounts[l.type] = (typeCounts[l.type] || 0) + 1;
+            });
+            const colors = ['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#ef4444', '#06b6d4'];
+
+            const ctx3 = document.getElementById('chartType').getContext('2d');
+            new Chart(ctx3, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(typeCounts),
+                    datasets: [{
+                        data: Object.values(typeCounts),
+                        backgroundColor: colors
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Trend (simulated 7 months)
+            const months = ['Ago', 'Set', 'Out', 'Nov', 'Dez', 'Jan', 'Mar'];
+            const trendData = [89000, 92000, 91000, 94000, 96000, 99000, 102500];
+
+            const ctx4 = document.getElementById('chartTrend').getContext('2d');
+            new Chart(ctx4, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Preço Médio (R$)',
+                        data: trendData,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } }
+            });
+        }
+
+        function renderInsights() {
+            const segmentDistribution = { popular: 0, medio: 0, premium: 0, luxo: 0 };
+            filteredListings.forEach(l => segmentDistribution[l.segment]++);
+
+            const typeCounts = {};
+            filteredListings.forEach(l => typeCounts[l.type] = (typeCounts[l.type] || 0) + 1);
+            const topType = Object.keys(typeCounts).reduce((a, b) => typeCounts[a] > typeCounts[b] ? a : b, 'N/A');
+
+            const avgPrice = filteredListings.length ? filteredListings.reduce((s, c) => s + c.price, 0) / filteredListings.length : 0;
+
+            const sourceCounts = { OLX: 0, Webmotors: 0 };
+            filteredListings.forEach(l => sourceCounts[l.source]++);
+            const topSource = Object.keys(sourceCounts).reduce((a, b) => sourceCounts[a] > sourceCounts[b] ? a : b, 'N/A');
+
+            const sellerCounts = { profissional: 0, particular: 0 };
+            filteredListings.forEach(l => sellerCounts[l.seller]++);
+
+            let html = `
+                <div class="insight-card">
+                    <div class="insight-label">Modelo Mais Anunciado</div>
+                    <div class="insight-value">HB20</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Segmento Dominante</div>
+                    <div class="insight-value">${Object.keys(segmentDistribution).reduce((a, b) => segmentDistribution[a] > segmentDistribution[b] ? a : b).charAt(0).toUpperCase() + Object.keys(segmentDistribution).reduce((a, b) => segmentDistribution[a] > segmentDistribution[b] ? a : b).slice(1)}</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Tipo de Carroceria Comum</div>
+                    <div class="insight-value">${topType}</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Faixa de Preço Dominante</div>
+                    <div class="insight-value">R$ 50-150k</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Fonte Principal</div>
+                    <div class="insight-value">${topSource}</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Vendedores</div>
+                    <div class="insight-value">${Math.round((sellerCounts.profissional / filteredListings.length) * 100)}% Prof.</div>
+                </div>
+            `;
+            document.getElementById('insightsGrid').innerHTML = html;
+        }
+
+        // ALERTS FUNCTIONALITY
+        function renderAlerts() {
+            let html = '';
+            alertsList.forEach(alert => {
+                html += `
+                    <div class="alert-item">
+                        <div class="alert-text">
+                            <div class="alert-name">${alert.name}</div>
+                            <div class="alert-meta">${alert.condition} — Canal: WhatsApp</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${alert.active ? 'checked' : ''} onchange="toggleAlert(${alert.id})">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                `;
+            });
+            document.getElementById('alertsList').innerHTML = html;
+
+            // Alert Timeline
+            const timeline = [
+                { time: 'Hoje, 14:32', text: 'Civic 2020 caiu R$5.000 (de R$105.000 para R$100.000)' },
+                { time: 'Hoje, 09:15', text: 'Novo anúncio: HB20 2024 por R$71.790 (Webmotors)' },
+                { time: 'Ontem, 18:47', text: 'Tracker 2024 provavelmente vendido (sumiu há 3 dias)' },
+                { time: 'Ontem, 11:20', text: 'Jeep Compass 2023 abaixo da FIPE: R$133.900 (FIPE: R$141.500)' },
+                { time: '25/03', text: 'Resumo: 12 novos anúncios, 3 quedas de preço, 2 prováveis vendas' }
+            ];
+
+            let timelineHtml = '';
+            timeline.forEach(item => {
+                timelineHtml += `
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-time">${item.time}</div>
+                        <div class="timeline-text">${item.text}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('alertTimeline').innerHTML = timelineHtml;
+        }
+
+        function toggleAlert(id) {
+            const alert = alertsList.find(a => a.id === id);
+            if (alert) alert.active = !alert.active;
+        }
+
+        function openAlertModal() {
+            const brands = [...new Set(LISTINGS.map(l => l.brand))].sort();
+            document.getElementById('alertBrand').innerHTML = '<option value="">Selecione uma marca</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            document.getElementById('alertModal').classList.add('active');
+        }
+
+        function closeAlertModal() {
+            document.getElementById('alertModal').classList.remove('active');
+        }
+
+        function updateAlertModels() {
+            const brand = document.getElementById('alertBrand').value;
+            const models = brand ? [...new Set(LISTINGS.filter(l => l.brand === brand).map(l => l.model))].sort() : [];
+            document.getElementById('alertModel').innerHTML = '<option value="">Selecione um modelo</option>' + models.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+
+        function saveAlert() {
+            const brand = document.getElementById('alertBrand').value;
+            const model = document.getElementById('alertModel').value;
+            const condition = document.getElementById('alertCondition').value;
+
+            if (!brand || !model) {
+                alert('Preencha marca e modelo');
+                return;
+            }
+
+            showToast('Alerta configurado! Você receberá notificações pelo canal selecionado.');
+            closeAlertModal();
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // SEARCH FUNCTIONALITY
+        function performSearch(query) {
+            document.getElementById('searchInput').value = query;
+            handleSearch(query);
+        }
+
+        function handleSearch(query) {
+            if (!query.trim()) {
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+
+            const queryLower = query.toLowerCase();
+            let results = [];
+
+            if (queryLower.includes('civic') || queryLower.includes('mais barato')) {
+                results = LISTINGS.filter(l => l.model.toLowerCase() === 'civic').sort((a, b) => a.price - b.price);
+            } else if (queryLower.includes('suv') || queryLower.includes('abaixo de 120')) {
+                results = LISTINGS.filter(l => l.type === 'SUV' && l.price < 120000);
+            } else if (queryLower.includes('mais vendido') || queryLower.includes('carro mais')) {
+                results = LISTINGS.filter(l => l.model === 'HB20').slice(0, 5);
+            } else if (queryLower.includes('hb20') || queryLower.includes('preço médio')) {
+                results = LISTINGS.filter(l => l.model === 'HB20');
+            } else if (queryLower.includes('0km') || queryLower.includes('novo')) {
+                results = LISTINGS.filter(l => l.year.includes('2025') || l.year.includes('2026')).slice(0, 10);
+            } else {
+                results = LISTINGS.filter(l =>
+                    l.brand.toLowerCase().includes(queryLower) ||
+                    l.model.toLowerCase().includes(queryLower)
+                ).slice(0, 10);
+            }
+
+            const avgPrice = results.length ? results.reduce((s, c) => s + c.price, 0) / results.length : 0;
+            const minPrice = results.length ? Math.min(...results.map(r => r.price)) : 0;
+            const maxPrice = results.length ? Math.max(...results.map(r => r.price)) : 0;
+
+            let html = '<div class="results-grid">';
+            results.forEach(car => {
+                html += `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-title">${car.brand} ${car.model}</div>
+                            <div class="result-meta">${car.year}</div>
+                        </div>
+                        <div class="result-body">
+                            <div class="result-info">
+                                <div class="result-info-item">
+                                    <div class="result-info-label">Preço</div>
+                                    <div class="result-info-value">R$ ${car.price.toLocaleString('pt-BR')}</div>
+                                </div>
+                                <div class="result-info-item">
+                                    <div class="result-info-label">KM</div>
+                                    <div class="result-info-value">${car.km.toLocaleString('pt-BR')}</div>
+                                </div>
+                                <div class="result-info-item">
+                                    <div class="result-info-label">Tipo</div>
+                                    <div class="result-info-value">${car.type}</div>
+                                </div>
+                                <div class="result-info-item">
+                                    <div class="result-info-label">Fonte</div>
+                                    <div class="result-info-value">${car.source}</div>
+                                </div>
+                            </div>
+                            <a href="${car.url}" target="_blank" style="color: #f59e0b; text-decoration: none; font-weight: 600;">Ver anúncio →</a>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            html += `
+                <div class="result-summary">
+                    <div class="summary-title">Resumo da Busca</div>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <div class="summary-label">Anúncios Encontrados</div>
+                            <div class="summary-value">${results.length}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Preço Médio</div>
+                            <div class="summary-value">R$ ${Math.round(avgPrice).toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Menor Preço</div>
+                            <div class="summary-value">R$ ${minPrice.toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Maior Preço</div>
+                            <div class="summary-value">R$ ${maxPrice.toLocaleString('pt-BR')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('searchResults').innerHTML = html;
+        }
+
+        // REPORTS
+        function renderReports() {
+            const reports = [
+                { id: 1, title: 'Panorama Semanal', desc: 'Visão geral da atividade do mercado na semana' },
+                { id: 2, title: 'Análise por Modelo', desc: 'Aprofunde-se em um modelo específico' },
+                { id: 3, title: 'Comparativo de Preços', desc: 'Compare preços entre OLX e Webmotors' },
+                { id: 4, title: 'Tendência de Mercado', desc: 'Histórico de preços nos últimos meses' },
+                { id: 5, title: 'Relatório de Vendas Prováveis', desc: 'Carros que provavelmente foram vendidos' }
+            ];
+
+            let html = '';
+            reports.forEach(report => {
+                html += `
+                    <div class="report-card">
+                        <div class="report-title">${report.title}</div>
+                        <div class="report-desc">${report.desc}</div>
+                        <button class="btn btn-primary" onclick="generateReport(${report.id})">Gerar Relatório</button>
+                    </div>
+                `;
+            });
+            document.getElementById('reportsGrid').innerHTML = html;
+        }
+
+        function generateReport(reportId) {
+            let html = '<div class="report-preview"><div class="report-header">Relatório Gerado</div>';
+
+            if (reportId === 1) {
+                const segmentDist = { popular: 0, medio: 0, premium: 0, luxo: 0 };
+                LISTINGS.forEach(l => segmentDist[l.segment]++);
+
+                const brands = {};
+                LISTINGS.forEach(l => brands[l.brand] = (brands[l.brand] || 0) + 1);
+                const topBrands = Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+                html += `
+                    <div class="report-section">
+                        <div class="report-section-title">Resumo Geral</div>
+                        <p>Total de anúncios: <strong>${LISTINGS.length}</strong></p>
+                        <p>Preço médio: <strong>R$ ${Math.round(LISTINGS.reduce((s, c) => s + c.price, 0) / LISTINGS.length).toLocaleString('pt-BR')}</strong></p>
+                    </div>
+                    <div class="report-section">
+                        <div class="report-section-title">Distribuição por Segmento</div>
+                        <p>Popular: ${segmentDist.popular} | Médio: ${segmentDist.medio} | Premium: ${segmentDist.premium} | Luxo: ${segmentDist.luxo}</p>
+                    </div>
+                    <div class="report-section">
+                        <div class="report-section-title">Top 5 Marcas</div>
+                        ${topBrands.map(b => `<p>${b[0]}: ${b[1]} anúncios</p>`).join('')}
+                    </div>
+                `;
+            } else {
+                html += `<div class="report-section"><p>Relatório ${reportId} em desenvolvimento...</p></div>`;
+            }
+
+            html += '</div>';
+            document.getElementById('reportPreview').innerHTML = html;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initDashboard();
+        });
+    </script>
+</body>
+</html>
